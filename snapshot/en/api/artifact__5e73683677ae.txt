@@ -1,0 +1,7 @@
+# Mechanical reading
+
+| Reading | Value |
+| --- | --- |
+| information_beyond_statistics_confirmed | True |
+| stage_2_warranted | True |
+| best ceiling | Convolutional network on raw BOLD |

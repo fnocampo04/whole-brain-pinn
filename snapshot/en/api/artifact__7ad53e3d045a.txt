@@ -1,0 +1,16 @@
+# Accuracy and share meeting the shrinkage of g per cell (configuration, sigma_xi, S group)
+
+| Cell (regime, sigma_xi, switching group) | Sets | Accuracy, 27 features | Accuracy, learned summary | Accuracy, ceiling | Share shrinkage of g, 27 features | Share shrinkage of g, learned summary |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bistable, low noise, S = 0 | 37 | 0.432 | 0.595 | 0.568 | 0.946 | 0.892 |
+| Bistable, low noise, S > 0 | 0 |  |  |  |  |  |
+| Bistable, middle noise, S = 0 | 24 | 0.333 | 0.875 | 0.875 | 0.875 | 0.833 |
+| Bistable, middle noise, S > 0 | 13 | 0.923 | 1.000 | 1.000 | 0.846 | 0.615 |
+| Bistable, high noise, S = 0 | 11 | 0.545 | 1.000 | 1.000 | 0.909 | 0.818 |
+| Bistable, high noise, S > 0 | 18 | 1.000 | 1.000 | 1.000 | 1.000 | 0.944 |
+| Monostable, low noise, S = 0 | 39 | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 |
+| Monostable, low noise, S > 0 | 0 |  |  |  |  |  |
+| Monostable, middle noise, S = 0 | 36 | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 |
+| Monostable, middle noise, S > 0 | 0 |  |  |  |  |  |
+| Monostable, high noise, S = 0 | 33 | 1.000 | 0.515 | 0.485 | 1.000 | 0.000 |
+| Monostable, high noise, S > 0 | 0 |  |  |  |  |  |

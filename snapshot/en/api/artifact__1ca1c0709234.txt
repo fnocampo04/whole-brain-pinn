@@ -1,0 +1,16 @@
+## Part (b): cells, posteriors and classifier on the 27 features
+
+| Cell (regime, sigma_xi, T, target); shares per parameter g / eta_0 / a / sigma_xi | Accuracy | Binomial 95% CI | Share abs z at most 2 | Share shrinkage at least 0.5 | CMA-ES spread of g |
+| --- | --- | --- | --- | --- | --- |
+| Bistable, low noise, short (27 features) | 0.58 | [0.33, 0.80] | 0.79 / 0.89 / 0.89 / 0.95 | 0.95 / 0.58 / 0.21 / 0.37 | not run (estimate in cma_es.json) |
+| Bistable, low noise, long | not run | not run | not run | not run | not run |
+| Monostable, low noise, short (27 features) | 1.00 | [0.81, 1.00] | 0.94 / 0.94 / 0.83 / 0.89 | 1.00 / 0.00 / 0.00 / 1.00 | not run (estimate in cma_es.json) |
+| Monostable, low noise, long | not run | not run | not run | not run | not run |
+| Bistable, middle noise, short (27 features) | 0.44 | [0.20, 0.70] | 0.94 / 0.94 / 1.00 / 1.00 | 1.00 / 0.50 / 0.44 / 0.44 | not run (estimate in cma_es.json) |
+| Bistable, middle noise, long | not run | not run | not run | not run | not run |
+| Monostable, middle noise, short (27 features) | 1.00 | [0.82, 1.00] | 0.89 / 0.84 / 0.84 / 1.00 | 1.00 / 0.00 / 0.05 / 1.00 | not run (estimate in cma_es.json) |
+| Monostable, middle noise, long | not run | not run | not run | not run | not run |
+| Bistable, high noise, short (27 features) | 0.78 | [0.52, 0.94] | 0.94 / 0.94 / 0.94 / 0.67 | 0.89 / 0.89 / 0.06 / 0.78 | not run (estimate in cma_es.json) |
+| Bistable, high noise, long | not run | not run | not run | not run | not run |
+| Monostable, high noise, short (27 features) | 1.00 | [0.79, 1.00] | 0.88 / 0.88 / 0.69 / 0.94 | 1.00 / 0.44 / 0.00 / 1.00 | not run (estimate in cma_es.json) |
+| Monostable, high noise, long | not run | not run | not run | not run | not run |

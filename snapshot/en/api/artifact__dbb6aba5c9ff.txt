@@ -1,0 +1,10 @@
+# Balanced-accuracy check of the primary arms against the 27 features at 4000 (margin 0.05)
+
+| Arm | sigma_xi level | Balanced accuracy, arm | Balanced accuracy, 27 features at 4000 | Difference | Within margin |
+| --- | --- | --- | --- | --- | --- |
+| hybrid_4000 | low | 0.851 | 0.770 | 0.081 | True |
+| hybrid_4000 | middle | 0.938 | 0.780 | 0.157 | True |
+| hybrid_4000 | high | 0.823 | 0.897 | -0.074 | False |
+| learned_4000 | low | 0.838 | 0.770 | 0.068 | True |
+| learned_4000 | middle | 0.922 | 0.780 | 0.142 | True |
+| learned_4000 | high | 0.856 | 0.897 | -0.041 | True |

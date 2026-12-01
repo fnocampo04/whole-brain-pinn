@@ -1,0 +1,6 @@
+# Primary confirmatory family: paired bootstrap of the per-set cross-entropy, 27 features at 4000 minus the arm, all finite new sets (Holm over 2)
+
+| Comparison | Mean gain, bits | 95% CI | One-sided p (share of bootstrap means <= 0) | Holm-adjusted p | Significant | n | Resamples |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| hybrid_4000_vs_features27_4000 | 0.147 | [0.078, 0.215] | <1e-4 | <1e-4 | True | 203 | 5000 |
+| learned_4000_vs_features27_4000 | 0.100 | [0.023, 0.177] | 0.0058 | 0.0058 | True | 203 | 5000 |

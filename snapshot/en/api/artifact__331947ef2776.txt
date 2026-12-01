@@ -1,0 +1,21 @@
+## Sensitivity: S from the HMM alone (at least 2 transitions, the v05 rule)
+
+| Candidate statistic | Partial Spearman rho | Raw p (Freedman-Lane) | Adjusted p (Holm) | Share of sets with S = 0 | Selected |
+| --- | --- | --- | --- | --- | --- |
+| Mean FC | 0.502 | <1e-4 | 0.0017 | 0.556 | yes |
+| FC-SC Spearman | 0.356 | <1e-4 | 0.0017 | 0.556 | no |
+| FCD variance | -0.415 | <1e-4 | 0.0017 | 0.556 | no |
+| FCD 5th percentile | 0.335 | <1e-4 | 0.0017 | 0.556 | no |
+| FCD 25th percentile | 0.360 | <1e-4 | 0.0017 | 0.556 | no |
+| FCD median | 0.379 | <1e-4 | 0.0017 | 0.556 | no |
+| FCD 75th percentile | 0.397 | <1e-4 | 0.0017 | 0.556 | no |
+| FCD 95th percentile | -0.254 | <1e-4 | 0.0017 | 0.556 | no |
+| Kuramoto R mean (synchrony) | 0.576 | <1e-4 | 0.0017 | 0.556 | yes |
+| Kuramoto R sd (metastability) | 0.513 | <1e-4 | 0.0017 | 0.556 | yes |
+| RSS excess kurtosis | 0.242 | <1e-4 | 0.0017 | 0.556 | no |
+| RSS top-2% to median ratio | 0.403 | <1e-4 | 0.0017 | 0.556 | no |
+| Median skewness | -0.014 | 0.5376 | 0.5376 | 0.556 | no |
+| Median excess kurtosis | 0.284 | <1e-4 | 0.0017 | 0.556 | no |
+| Median lag-one autocorrelation | 0.356 | <1e-4 | 0.0017 | 0.556 | no |
+| Median power fraction 0.01-0.08 Hz | -0.119 | <1e-4 | 0.0017 | 0.556 | no |
+| Median variance | 0.201 | <1e-4 | 0.0017 | 0.556 | no |

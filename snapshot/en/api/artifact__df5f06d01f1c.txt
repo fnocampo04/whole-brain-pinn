@@ -1,0 +1,7 @@
+## Significance (confirmatory family under Holm)
+
+| Comparison | Test | Statistic | Raw p | Adjusted p | Correction | Effect size | CI | n | alpha |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ceiling classifier against 27 features, regime predictions | McNemar exact, paired, 120 evaluation sets | chi2 0.409 (b = 13, c = 9) | 0.5234670639038086 | 1.0 | Holm over 3 (confirmatory family) | discordant odds ratio 1.421 | [0.5712078344661018, 3.828745568793058] | 106 | 0.05 |
+| Learned summary against 27 features, regime predictions | McNemar exact, paired, 120 evaluation sets | chi2 0.190 (b = 12, c = 9) | 0.6636238098144531 | 1.0 | Holm over 3 (confirmatory family) | discordant odds ratio 1.316 | [0.5156252841841606, 3.583017437902188] | 106 | 0.05 |
+| Learned summary against 27 features, shrinkage of g | Wilcoxon signed-rank, paired, per set | W 117.0 | 1.0492192830365729e-17 | 3.147657849109719e-17 | Holm over 3 (confirmatory family) | rank-biserial r -0.959 | [-0.9908305413507318, -0.9100687709398695] | 106 | 0.05 |

@@ -1,0 +1,13 @@
+## Confirmation on the bistable evaluation sets (selected statistics, per level where S varies)
+
+| Selected statistic | sigma_xi | Sets | S varies | Spearman rho with S |
+| --- | --- | --- | --- | --- |
+| Mean FC | 0.245 | 19 | no (S or the statistic is constant) | n/a |
+| Mean FC | 0.375 | 16 | yes | 0.832 |
+| Mean FC | 0.5 | 18 | yes | 0.656 |
+| Kuramoto R mean (synchrony) | 0.245 | 19 | no (S or the statistic is constant) | n/a |
+| Kuramoto R mean (synchrony) | 0.375 | 16 | yes | 0.749 |
+| Kuramoto R mean (synchrony) | 0.5 | 18 | yes | 0.686 |
+| Kuramoto R sd (metastability) | 0.245 | 19 | no (S or the statistic is constant) | n/a |
+| Kuramoto R sd (metastability) | 0.375 | 16 | yes | 0.757 |
+| Kuramoto R sd (metastability) | 0.5 | 18 | yes | 0.675 |

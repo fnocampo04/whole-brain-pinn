@@ -1,0 +1,23 @@
+## Comparisons
+
+| Comparison | Test | Statistic | Raw p | Adjusted p | Correction | Effect size | CI | n | alpha |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Mean FC against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.529 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.529 | not computed | 1781 | 0.05 |
+| FC-SC Spearman against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.384 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.384 | not computed | 1781 | 0.05 |
+| FCD variance against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = -0.429 | <1e-4 | 0.0017 | Holm over 17 | rho = -0.429 | not computed | 1781 | 0.05 |
+| FCD 5th percentile against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.351 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.351 | not computed | 1781 | 0.05 |
+| FCD 25th percentile against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.368 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.368 | not computed | 1781 | 0.05 |
+| FCD median against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.383 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.383 | not computed | 1781 | 0.05 |
+| FCD 75th percentile against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.408 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.408 | not computed | 1781 | 0.05 |
+| FCD 95th percentile against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = -0.242 | <1e-4 | 0.0017 | Holm over 17 | rho = -0.242 | not computed | 1781 | 0.05 |
+| Kuramoto R mean (synchrony) against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.564 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.564 | not computed | 1781 | 0.05 |
+| Kuramoto R sd (metastability) against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.511 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.511 | not computed | 1781 | 0.05 |
+| RSS excess kurtosis against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.282 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.282 | not computed | 1781 | 0.05 |
+| RSS top-2% to median ratio against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.436 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.436 | not computed | 1781 | 0.05 |
+| Median skewness against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = -0.196 | <1e-4 | 0.0017 | Holm over 17 | rho = -0.196 | not computed | 1781 | 0.05 |
+| Median excess kurtosis against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.332 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.332 | not computed | 1781 | 0.05 |
+| Median lag-one autocorrelation against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.353 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.353 | not computed | 1781 | 0.05 |
+| Median power fraction 0.01-0.08 Hz against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = -0.064 | 0.0060 | 0.0060 | Holm over 17 | rho = -0.064 | not computed | 1781 | 0.05 |
+| Median variance against S (controlling sigma_xi) | partial Spearman, Freedman-Lane permutation (10000) | rho = 0.282 | <1e-4 | 0.0017 | Holm over 17 | rho = 0.282 | not computed | 1781 | 0.05 |
+| Free eta against map | not run in the proof of concept |  |  |  |  |  |  |  |  |
+| Short against long T | not run in the proof of concept (T = 300 only) |  |  |  |  |  |  |  |  |

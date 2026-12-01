@@ -1,0 +1,11 @@
+## Switching validation (106 evaluation sets)
+
+| Switching validation | Switching regions | Dip test rejections | Thresholds between modes | Median kappa | Share kappa at least the threshold |
+| --- | --- | --- | --- | --- | --- |
+| Bistable, low noise | 13 | 0 | 0 | n/a | n/a |
+| Bistable, middle noise | 18 | 12 | 10 | 1.000 | 1.000 |
+| Bistable, high noise | 216 | 159 | 127 | 0.999 | 1.000 |
+| Monostable, low noise | 0 | 0 | 0 | n/a | n/a |
+| Monostable, middle noise | 1 | 0 | 0 | n/a | n/a |
+| Monostable, high noise | 5 | 0 | 0 | n/a | n/a |
+| All evaluation sets (kappa pooled over the regions where both definitions apply) | 253 | 171 | 137 | 0.999 | 1.000 |

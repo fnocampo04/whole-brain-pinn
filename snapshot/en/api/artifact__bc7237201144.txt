@@ -1,0 +1,16 @@
+## E1 diagnostics (experiments v14): part (b) split by switching (27 features; the learned summary and the ceiling join in the diagnostics step)
+
+| Cell (regime, sigma_xi, switching group) | Sets | Accuracy, 27 features | Accuracy, learned summary | Accuracy, ceiling | Share shrinkage of g, 27 features | Share shrinkage of g, learned summary |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bistable, low noise, S = 0 | 19 | 0.579 |  |  | 0.947 |  |
+| Bistable, low noise, S > 0 | 0 |  |  |  |  |  |
+| Bistable, middle noise, S = 0 | 10 | 0.100 |  |  | 1.000 |  |
+| Bistable, middle noise, S > 0 | 6 | 1.000 |  |  | 1.000 |  |
+| Bistable, high noise, S = 0 | 4 | 0.000 |  |  | 1.000 |  |
+| Bistable, high noise, S > 0 | 14 | 1.000 |  |  | 0.857 |  |
+| Monostable, low noise, S = 0 | 18 | 1.000 |  |  | 1.000 |  |
+| Monostable, low noise, S > 0 | 0 |  |  |  |  |  |
+| Monostable, middle noise, S = 0 | 19 | 1.000 |  |  | 1.000 |  |
+| Monostable, middle noise, S > 0 | 0 |  |  |  |  |  |
+| Monostable, high noise, S = 0 | 16 | 1.000 |  |  | 1.000 |  |
+| Monostable, high noise, S > 0 | 0 |  |  |  |  |  |

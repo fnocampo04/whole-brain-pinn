@@ -1,0 +1,337 @@
+<!-- proposal-workspace:artifact:v1 -->
+# Whole-brain MPR regime and parameter inference experiments
+
+## This protocol tests hypotheses H1 to H4 of proposal revision r14 on synthetic data and on one subject of 1000BRAINS with two sessions
+
+Whole-brain MPR regime and parameter inference experiments. This protocol tests hypotheses H1 to H4 of proposal revision r14 on synthetic data and on one subject of 1000BRAINS with two sessions.
+
+This document plans work that has not run. Every success criterion below is declared before the run it judges, every report table is a set of empty slots, and every external URL carries its verification tag. The proposal is proposals/research-concept-parameter-estimation-of-a-whole-brain-model-with-a-hybrid-ph-r14.md; its Sections 2 (hypotheses), 3.1 (data), 4 (method) and 6 (success criteria) are the source of every claim tested here.
+
+### Version notes
+
+First version (v01). Operator decisions of 2026-11-13: the dataset stays 1000BRAINS v1.1 with one subject that has a second resting-state session; the experiment map is E1 to E5; the validation scheme below; vbi (simulation-based inference) is the posterior reference estimator of E1, because the tolerance of H1 is stated as posterior z-score and shrinkage, which CMA-ES and the parameter sweep do not produce.
+
+Second version (v02), operator decisions of 2026-11-16, bound to proposal r15. (1) The integration step is 0.05 ms with stochastic Heun, admitted by a step-halving rule with declared tolerances; v01 stated 1 ms, which diverges, and its costs assumed it. (2) The noise grid is sigma_xi in {0.17, 0.245, 0.3, 0.4, 0.5} under the Wiener reading of r15; the proof of concept uses 0.245 and 0.5, one level on each side of the provisional switching threshold in (0.3, 0.5]. (3) Switching is defined on the firing rates with per-region hysteresis thresholds derived from the effective fixed points, validated by a bimodality test and by agreement with a two-state hidden Markov model; the summary of a set is the number S of switching regions. (4) The BOLD statistics are candidates, selected by a rule declared here before any real data are read. (5) The simulated BOLD is preprocessed as r15 Section 3.1 states, with two sensitivity variants. (6) Costs are re-estimated from a measured GPU probe; the proof of concept is sized by a timing probe on the launch service (Colab Pro), with a fallback rule. (7) One posterior per regime and volume count, with sigma_xi as an additional parameter. The section heading above and its opening paragraph still name proposal r14 and its file: the deliberation engine could not replace that enclosing section in one successor, so they are carried over unchanged; this protocol is bound to proposal r15 (proposals/research-concept-parameter-estimation-of-a-whole-brain-model-with-a-hybrid-ph-r15.md) throughout, and the next version corrects the heading.
+
+Third version (v03), operator decisions of 2026-11-16, bound to proposal r16. (1) The step admissibility check ran on a Colab Pro T4 (600 s, 4 seeds, sigma_xi 0.5, G = 2 G_0, single precision): 0.05 ms was not admitted (a run diverged while 0.025 ms stayed finite) and 0.025 ms was admitted against 0.0125 ms, so the integration step is 0.025 ms, as proposal r16 states. (2) The timing probe measured R on that T4; at 0.025 ms R is about 495 series of T = 1200 per hour, so the fallback of v02 applies: the proof of concept trains on T = 300 only, with two posteriors, and the T = 1200 posteriors move to the full experiment. (3) The training budget per posterior is written for any volume count and number of posteriors. The section heading above and its opening paragraph still name proposal r14: the deliberation engine again refused to replace that enclosing section, so this protocol is bound to proposal r16 (proposals/research-concept-parameter-estimation-of-a-whole-brain-model-with-a-hybrid-ph-r16.md) throughout, and the heading waits for an engine that can replace it.
+
+### Data
+
+**Dataset:** 1000BRAINS v1.1 parcellation-based connectomes and regional BOLD (Jung et al. 2023), Desikan-Killiany parcellation with N = 70 regions, subject 0001 (the lowest identifier among the 88 with two resting-state sessions); session 1 is used for fitting and session 2 is held out.
+
+Acquisition (Caspers et al. 2014): 3 T Siemens Tim-TRIO, EPI, TR = 2.2 s, TE = 30 ms, T = 300 volumes per session. The record of the release is https://doi.org/10.25493/8XY5-BH7 [pending-verification]. Jung et al. (2023) state that 88 of the 261 subjects have one additional resting-state fMRI session (guidance/data-paper/jung2023-1000brains-connectomes-descriptor). The subject was chosen before any fit, by the lowest subject identifier among the 88 whose two sessions both have T = 300 usable volumes, so the choice cannot depend on a fit result; by this rule it is subject 0001, whose two sessions are 300 by 70 with no non-finite value and no constant column (checked on disk, 2026-11-13).
+
+The released regional series are used as released and are never re-preprocessed: they were high-pass filtered and regressed on the white-matter, cerebrospinal-fluid, whole-brain global and head-motion signals at the voxel level, then averaged per region and linearly detrended (Jung et al. 2023); their Pearson correlation reproduces the dataset FC of this subject (r = 1.000, computed 2026-11-13).
+
+Synthetic data for E1 and E4 are generated with the MPR model, Balloon-Windkessel hemodynamics and BOLD of r15 (Eqs. 1 to 12), on the subject's session-1 structural connectome, sampled at TR = 2.2 s. The simulated BOLD y_i[n] receives the closest counterpart of the released pipeline (r15 Section 3.1): linear detrending, regression of each y_i on the regional mean y_gs[n] = (1/N) sum_i y_i[n], and linear detrending again; no high-pass filter. The raw simulated BOLD is stored beside the preprocessed one, so the sensitivity variants below need no new simulation.
+
+Preprocessing sensitivity variants, applied to the simulated BOLD only: (a) a 0.01 Hz high-pass filter added before the regression on y_gs; (b) no regression on y_gs. They run in the full E1 (the selection rule of E1 is repeated with each variant) and in E2 (the regime comparison is repeated with each variant). They never replace the primary analysis: the report states whether a verdict changes under a variant, and a verdict that changes is declared sensitive to preprocessing in the discussion; the variant with the more favourable verdict is never chosen.
+
+### Validation scheme
+
+**Validation scheme:** Spearman correlation with a permutation p-value (10000 permutations) and Holm correction for the selection of BOLD statistics, exact binomial confidence intervals and McNemar test for regime classification, Hartigan's dip test and Cohen's kappa for the switching definition, Friedman test with Holm post-hoc for three-arm comparisons, paired Wilcoxon signed-rank test over synthetic sets for the two volume counts, ICC(2,1) absolute agreement for reliability; 10 simulation seeds and 5 optimizer seeds per fit, 20 synthetic repetitions per cell of the E1 design.
+
+All tests are judged at alpha = 0.05. Holm-Bonferroni corrects each confirmatory family (one family per hypothesis; the selection rule of E1 is its own family); adjusted p-values are reported beside the raw ones. Every rank test reports Cliff's delta or Kendall's W, every correlation its value with a bootstrap 95% confidence interval, every ICC its 95% confidence interval, and every difference a paired bootstrap 95% confidence interval with 10000 resamples.
+
+The unit of replication differs per experiment and is stated in each. In E1 it is the synthetic set. In E2 and E4 on real data the units are simulation and optimizer seeds of one subject: they measure the stochasticity of the simulator and of the optimizer, not a population, and every conclusion on real data is a conclusion about this subject (see Threats to validity). With n = 5 paired units an exact two-sided Wilcoxon test cannot reach p below 0.05 (smallest attainable p = 0.0625), so no comparison here rests on a Wilcoxon test over 5 units; the E1 Wilcoxon runs over 20 synthetic sets.
+
+Every experiment that trains or optimises anything declares two outputs: convergence curves (loss or objective per iteration, mean and standard deviation across seeds) and a significance table with the columns comparison, test, statistic, raw p, adjusted p, correction, effect size, confidence interval, n and alpha.
+
+### Claims and the experiments that test them
+
+- H1, identifiability on synthetic data, the required gate of r15 Section 2: which BOLD statistics predict the switching measured on the firing rates, and whether the selected statistics recover G and the free eta_i or the map eta_0 + a m_i [tests:E1].
+- H2, the regime on real single-subject BOLD, bistable against monostable against a linear floor, on the statistics selected by H1 [tests:E2].
+- H3, reliability of G and eta_i across seeds, initial values and sessions, free eta_i against the map eta_0 + a m_i [tests:E3].
+- H4, the noise-aware PINN reconstructs regional state occupancy on synthetic data and gives an FC no worse than sweep and CMA-ES on real data under one simulation budget [tests:E4].
+- Robustness of rho_FC to the initial transient of r15 Section 3 [tests:E5].
+
+Results on real data (E2, E3 and the real-data half of E4) are interpreted only after E1 meets its success criterion, as r15 requires.
+
+### Shared settings
+
+| Parameter | Value | Source |
+| --- | --- | --- |
+| Noise grid sigma_xi (Wiener intensity, standard deviation per unit of model time) | 0.17, 0.245, 0.3, 0.4, 0.5 | r15 Section 3; 0.245 is 0.03 of Hashemi et al. read as TVB nsig, sigma_xi = sqrt(2 nsig) |
+| Noise levels of the proof of concept | 0.245, 0.5 | this protocol; one level on each side of the provisional switching threshold in (0.3, 0.5] |
+| Volume counts T of synthetic series | 300, 1200 | 300 is the instance; 1200 is the length of one HCP resting-state run, a longer acquisition H1 may require |
+| Integration step delta t | 0.025 ms, stochastic Heun, tau_m = 1 ms | r16 Section 3 (Integration); admitted by the check below on 2026-11-16 |
+| Step admissibility check | delta t against delta t / 2 at sigma_xi = 0.5 and the largest G of the prior, 4 seeds, 600 s with switching present | this protocol |
+| Step tolerance, mean firing rate of the down and of the up state | 2 percent relative | this protocol |
+| Step tolerance, fraction of time in the up state | 0.01 absolute | this protocol |
+| Step tolerance, FC | largest absolute difference below the seed floor of the same runs | this protocol (as in the T2 test of the implementation) |
+| Firing-rate sampling for switching | 0.1 s | this protocol |
+| Transitions for a switching region | at least 2 | r15 Section 3 |
+| Selection threshold for a BOLD statistic | abs Spearman rho at least 0.5 | this protocol (large effect in Cohen's convention, not taken from this literature) |
+| Switching-definition agreement threshold | Cohen's kappa at least 0.8 in at least 0.9 of the switching regions | this protocol |
+| Simulation seeds per parameter set | 10 | this protocol |
+| Optimizer seeds per fit (CMA-ES, sweep jitter, PINN init) | 5 | this protocol; cuBNM uses 2 (Saberi et al. 2025) |
+| Synthetic sets per E1 cell | 20 | this protocol |
+| Minimum training simulations per posterior | 2000 | this protocol |
+| Proof-of-concept volume count | 300 (fallback of v02 applied: S_train at T = 1200 was below 2000) | measured R, 2026-11-16 |
+| Bootstrap resamples | 10000 | this protocol |
+| Permutations for the Spearman p-value | 10000 | this protocol |
+| alpha | 0.05 | this protocol |
+| H1 posterior thresholds | abs z at most 2, shrinkage at least 0.5 | r15 Section 6 (authors' proposal) |
+
+Integration step. Forward simulations integrate the network with stochastic Heun at delta t = 0.025 ms. The step is admitted when, at the largest sigma_xi of the grid and the largest G of the prior, halving it changes the mean firing rates of the down and up states, the fraction of time in the up state and the FC by less than the tolerances above; otherwise it is halved and the check is repeated. The check runs before the pilot, in the same arithmetic precision the campaign will use, and on runs long enough to contain switching, because a precision or step error that matters only near the saddle is invisible in runs that never leave the down state. Measured on 2026-11-16 on a Colab Pro T4 in single precision, 600 s, 4 seeds, sigma_xi = 0.5, G = 2 G_0: 0.05 ms against 0.025 ms was not admitted, because a 0.05 ms run diverged while every 0.025 ms run stayed finite; 0.025 ms against 0.0125 ms was admitted, with the down-state mean rate changed by 0.08 percent, the up-state mean rate by 0.04 percent, the up-state fraction by 0.0065 and the largest FC difference 0.196 against a seed floor of 0.473, every seed finite and 8 to 14 switching regions per seed. The step of every later run is 0.025 ms.
+
+Switching on the firing rates (derived here). For each region i of a simulated set, the network input I_i(t) = G sum_j A_ij r_j(t) enters the membrane-potential equation of r15 exactly as a shift of eta_i, so for a constant input the region has the fixed points of an isolated node with excitability eta_i + I_i. With the time mean of I_i written Ibar_i, the positive roots of -pi^2 r^4 + J r^3 + (eta_i + Ibar_i) r^2 + Delta^2/(4 pi^2) = 0 (dimensionless r* = tau_m r) give r_down,i, r_saddle,i and r_up,i. The hysteresis thresholds of region i are the midpoints between r_down,i and r_saddle,i and between r_saddle,i and r_up,i: the region enters the up state when r*_i rises above the upper threshold and returns to the down state when it falls below the lower one. A region with a single positive root at eta_i + Ibar_i is reported as monostable at its input and no transitions are counted for it. Region i switches when it makes at least 2 transitions over the series; its occupancy phi_i is the fraction of time it spends in the up state. The summary of a set is S, the number of switching regions, from 0 to N. Replacing I_i(t) by its time mean is a quasi-static approximation that this protocol introduces; no published procedure for per-region state detection in MPR networks was found (Rabuffo et al. 2021 classify regions qualitatively by the position of the separatrix and mark rare events at 3 standard deviations of the standardised rate). The fixed thresholds 0.25 and 0.75 of the implementation are reported as a sensitivity.
+
+Validation of the switching definition. (a) Bimodality: for each switching region, Hartigan's dip test on the histogram of r*_i, and a check that each threshold lies between the two modes rather than inside one. (b) Agreement: each r*_i is also labelled by a two-state Gaussian hidden Markov model, the method McFarland et al. (2011) recommend over threshold crossing for up and down states, which does not depend on the quasi-static approximation; agreement with the derived labels is Cohen's kappa. The definition is accepted when kappa is at least 0.8 in at least 0.9 of the switching regions; otherwise this is reported and the hidden Markov model becomes the primary definition in a successor version.
+
+Selection of BOLD statistics (H1 candidates). The candidates s, computed on the preprocessed simulated BOLD of a set with T = 300, are: the mean of the upper triangle of the FC; the variance of the FCD (60 s windows, step of one TR, Pearson correlation of the upper triangles); and the regional skewness, excess kurtosis and lag-one autocorrelation of each normalised y_i, each summarised by its median over the N regions. For each candidate and each sigma_xi level of the run, the Spearman correlation rho between s and S is computed across the sets of that level, separately per level because sigma_xi moves both s and S; its p-value is a permutation p-value with 10000 permutations, and Holm corrects over the family of candidates times levels. A candidate is selected when abs rho is at least 0.5 with Holm-adjusted p below 0.05 at every sigma_xi level of the run, with the same sign at every level. As a secondary reading that selects nothing, a ridge regression of S on all candidates, with 5-fold cross-validation over the sets, reports a cross-validated R^2, which says whether the candidates together carry information about switching when none does alone. Each regional candidate is also reported per region against the switching of that region. E2 uses only the selected candidates; if none is selected, this is reported as a negative result of H1 and E2 is judged on the FC alone, declared unable to discriminate by switching. The rule is fixed here, before any real data are read.
+
+Simulation cost (measured 2026-11-16). With delta t = 0.05 ms and N = 70, one series of T = 1200 is 52.8 million Heun steps. The C kernel of the implementation runs about 63 such series per hour on 12 local cores. A fused GPU kernel (time loop inside the kernel, one block per set, one thread per region) on a local RTX 3050 Laptop GPU runs 629 series per hour in single precision and 189 in double precision with batches of 2048 sets; over 20 s with sigma_xi = 0.5 the two precisions agreed to a relative difference of about 5e-8 in the mean rate and 7e-9 in the FC, but no region reached the up state in those runs, so precision near switching is still unchecked and the step admissibility check above covers it. The same kernel on a Colab Pro Tesla T4, in two rehearsals at 0.05 ms with batches of 2048, ran 931 and 990 series per hour in single precision and 301 and 307 in double precision; at 0.025 ms, which doubles the number of steps, R is about 495 series of T = 1200 per hour in single precision. No estimate here is derived from nominal GPU throughput.
+
+Proof-of-concept sizing. Let R be the number of T = 1200 series per hour measured by a timing probe on the launch service (Colab Pro, the GPU it assigns) before the pilot. With n posteriors trained at a volume count T, each posterior receives S_train = floor(R x 4 h x (1200 / T) / n) training simulations, one hour of the five being reserved for evaluation and CMA-ES. The proof of concept first sized four posteriors (two regimes at T = 300 and at T = 1200); if S_train falls below 2000 it trains on T = 300 only, the T = 1200 posteriors move to the full experiment, and this is declared in the report. That fallback applies: with R about 495 the four-posterior budget is about 495 simulations each, so the proof of concept trains two posteriors at T = 300 with S_train = floor(495 x 4 x 4 / 2) = 3960 each.
+
+No hyperparameter search is planned. CMA-ES runs pycma with its default population size and a declared initial step size of one quarter of each parameter's range; the sweep is a fixed grid; the PINN settings are those of r15 Section 4, and its loss weight lambda is a declared grid of r15, reported per value, not tuned. Every estimator receives the same budget of forward simulations per fit, fixed by the timing probe before the pilot. A tuned PINN against default baselines would compare tuning budgets, not methods; a declared equal budget avoids that.
+
+### Experiment [exp:E1] — Identifiability on synthetic data (proof of concept, gate)
+
+Claim: H1. Hypothesis: on synthetic BOLD of both configurations, preprocessed as r15 Section 3.1 states, some of the candidate statistics predict the switching S measured on the firing rates, and the selected statistics identify the regime and recover G and either the free eta_i or the map eta_0 + a m_i, across the sigma_xi grid.
+
+Variables. Independent: regime (bistable, monostable), sigma_xi, T (300, 1200), estimation target (free eta_i, map). Dependent: S and phi_i per set; the candidate statistics; regime label; posterior z-score and shrinkage per parameter (vbi); spread of point estimates across optimizer seeds (CMA-ES). Controlled: connectome, hemodynamic constants, preprocessing, integration step, simulation budget.
+
+Data and splits: for each cell, 20 synthetic sets drawn from the prior of r15 Section 4; the T = 300 series of a set is the first 300 volumes of its T = 1200 series with the same seed, so the two lengths are paired by construction. The posterior estimator is trained on simulations disjoint from the 20 evaluation sets. One posterior is trained per regime and volume count, with sigma_xi drawn as an additional parameter over the levels of the run, instead of one posterior per level.
+
+Protocol. Proof of concept: sigma_xi in {0.245, 0.5}, T = 300 (the fallback of Shared settings), free eta_i only; in order: the step admissibility check; the timing probe that fixes S_train; the generation of the evaluation sets; the validation of the switching definition; the selection of BOLD statistics; the posteriors and the regime classification by the model evidence of the two configurations; z-score and shrinkage per parameter; CMA-ES with 5 optimizer seeds on 5 of the 20 sets per cell. Full experiment, after the proof of concept and only on the operator's launch authorization: the whole sigma_xi grid, the map eta_0 + a m_i, and the two preprocessing variants.
+
+**Success criterion:** at least one candidate statistic is selected by the rule of Shared settings; the regime is classified correctly in at least 0.8 of the sets of the cell with T = 300, with the lower bound of the exact binomial 95% interval above 0.5, at every sigma_xi of the run; G meets abs z at most 2 and shrinkage at least 0.5 in at least 0.8 of the sets; the estimation target for E2 to E4 is the free eta_i if they meet the same thresholds, and the map otherwise; if T = 300 fails and T = 1200 passes, the dataset is changed in a successor version before E2 runs.
+
+Priority: core (proof of concept). Estimated cost: the proof of concept is two posteriors of S_train simulations at T = 300 plus 80 evaluation series at T = 300, about (2 S_train + 80) / 4 series of T = 1200, so its wall time is that number divided by R hours on the launch service; with the measured R of about 495 on the T4 and S_train = 3960 this is about 4 hours, within the five-hour limit of a proof of concept; the full experiment is about two to three times the proof of concept, split over several cloud sessions. No run longer than 20 minutes runs locally.
+
+Performance measures. Primary: the Spearman correlation between each candidate statistic and S, because H1 now first asks which observable carries the hidden switching. Secondary: regime classification accuracy (the gate on the regime), posterior z-score and shrinkage per parameter (calibration and information gain), the spread across optimizer seeds, and the cross-validated R^2 of the ridge regression.
+
+Hypothesis matrix. H1 is read on the selection rule, on accuracy and on the share of sets meeting the posterior thresholds, judged by the permutation test with Holm, by the exact binomial interval and, for T, by the paired Wilcoxon test over the 20 sets. Supported: at least one statistic is selected and the criterion holds at T = 300 for every sigma_xi of the run. Partially supported: statistics are selected but the criterion holds for G and not for the free eta_i (the map becomes the target), or for some sigma_xi only. Not supported: no statistic is selected (a reported negative result), or accuracy or the G thresholds fail at both T. Inconclusive: the switching definition fails its validation, the posterior does not converge, or the interval spans 0.8.
+
+Novelty claim: r15 states that the regime is fixed by assumption before fitting in prior MPR work; the comparison that would justify the claim that BOLD carries the regime is the selection rule itself, a statistic whose correlation with S survives Holm at every noise level.
+
+Qualitative analysis: per-region histograms of r*_i with the derived thresholds and the hidden Markov model states; scatter plots of each candidate statistic against S per sigma_xi; posterior pair plots of G against a representative eta_i per regime; accuracy against sigma_xi per T. Discussion type: sensitivity, generalization, failure-analysis.
+
+Expected report.
+
+| Candidate statistic | Spearman rho, low noise | Spearman rho, high noise | Adjusted p, low noise | Adjusted p, high noise | Selected |
+| --- | --- | --- | --- | --- | --- |
+| Mean FC | | | | | |
+| FCD variance | | | | | |
+| Median skewness | | | | | |
+| Median excess kurtosis | | | | | |
+| Median lag-one autocorrelation | | | | | |
+
+| Switching validation | Switching regions | Dip test rejections | Thresholds between modes | Median kappa | Share kappa at least the threshold |
+| --- | --- | --- | --- | --- | --- |
+| Bistable, low noise | | | | | |
+| Bistable, high noise | | | | | |
+| Monostable, low noise | | | | | |
+| Monostable, high noise | | | | | |
+
+| Cell (regime, sigma_xi, T, target) | Accuracy | Binomial 95% CI | Share abs z at most 2 | Share shrinkage at least 0.5 | CMA-ES spread of G |
+| --- | --- | --- | --- | --- | --- |
+| Bistable, low noise, short | | | | | |
+| Monostable, low noise, short | | | | | |
+| Bistable, low noise, long | | | | | |
+| Monostable, low noise, long | | | | | |
+| Bistable, high noise, short | | | | | |
+| Monostable, high noise, short | | | | | |
+| Bistable, high noise, long | | | | | |
+| Monostable, high noise, long | | | | | |
+
+| Comparison | Test | Statistic | Raw p | Adjusted p | Correction | Effect size | CI | n | alpha |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Candidate statistics against S | | | | | | | | | |
+| Free eta against map | | | | | | | | | |
+| Short against long T | | | | | | | | | |
+
+![E1 candidate statistics against switching per noise level](figures/e1-selection.png)
+
+![E1 per-region firing-rate histograms with thresholds](figures/e1-switching-validation.png)
+
+![E1 accuracy against noise per volume count](figures/e1-accuracy-noise.png)
+
+![E1 convergence curves of CMA-ES across seeds](figures/e1-convergence.png)
+
+Comparison: vbi (posterior reference) and pycma CMA-ES, see Baselines.
+
+### Experiment [exp:E2] — Regime on real single-subject BOLD
+
+Claim: H2. Hypothesis: fitted on session 1, the bistable and the monostable configurations differ on the held-out statistics selected by E1, on session 2, by more than the seed spread and the session-to-session difference, read against a linear floor, along the sigma_xi grid.
+
+Variables. Independent: model (bistable MPR, monostable MPR, linear floor of r15 Section 3). Dependent: the distance between simulated and session-2 values of each statistic selected by E1 (the Kolmogorov-Smirnov distance for the FCD distribution, the absolute difference for scalar statistics); rho_FC on session 1 as the fit metric. Controlled: connectome, sigma_xi level, hemodynamics, preprocessing of the simulated BOLD, simulation budget.
+
+Protocol: fit each model on session 1 with the target E1 selected (5 optimizer seeds), at every sigma_xi of the grid; simulate each best fit with 10 simulation seeds; compute the held-out statistics against session 2. The seed ceiling is the spread of the statistics across the 10 seeds of the same fit; the session ceiling is the same statistic between session 1 and session 2 of the subject. The comparison is repeated with the two preprocessing variants of the simulated BOLD.
+
+**Success criterion:** H2 is decided when the Friedman test over the 10 simulation seeds rejects at alpha = 0.05 and the Holm-adjusted post-hoc between bistable and monostable rejects, on the primary selected statistic, with the bootstrap interval of their difference excluding zero and its magnitude larger than both the seed ceiling and the session ceiling; either direction is reported as a result.
+
+Priority: core; runs only after E1 passes. Estimated cost: the fits of three models at five noise levels with 5 optimizer seeds, plus 10 simulation seeds per best fit, at the equal simulation budget fixed by the timing probe; its wall time is the number of forward simulations divided by R, stated after the probe and before the launch.
+
+Performance measures. Primary: the distance on the selected statistic with the largest abs rho in E1, because H1 decides which observable carries the switching. Secondary: the other selected statistics, and rho_FC (comparability with the literature). If E1 selects none, the primary measure is rho_FC on session 2 and H2 is declared unable to discriminate by switching.
+
+Hypothesis matrix. Read on the primary distance, judged by Friedman with Holm post-hoc. Supported: the bistable configuration is closer to session 2 than the monostable one beyond both ceilings. Partially supported: the difference holds on some sigma_xi levels only, or on the primary measure but not on the other selected statistics, or it changes under a preprocessing variant. Not supported: the test runs and the monostable configuration is as close or closer (a reported result, not a failure of the study). Inconclusive: the difference lies within the ceilings, E1 selected no statistic, or a fit does not converge.
+
+Novelty claim: r15 states that no study has compared a bistable and a monostable configuration of the same neural mass model on real resting-state fMRI. The comparison that would justify it is bistable against monostable on held-out session 2, on the primary selected statistic, under Friedman with Holm post-hoc, with the linear floor as the lower reference.
+
+Qualitative analysis: simulated and measured FCD matrices side by side for the two configurations and the linear floor. Discussion type: comparative, sensitivity.
+
+Expected report.
+
+| Model | Primary distance | Other selected statistics | rho_FC session 1 | Seed ceiling | Session ceiling | Verdict under the variants |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bistable MPR | | | | | | |
+| Monostable MPR | | | | | | |
+| Linear floor | | | | | | |
+
+| Comparison | Test | Statistic | Raw p | Adjusted p | Correction | Effect size | CI | n | alpha |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Three models | | | | | | | | | |
+| Bistable against monostable | | | | | | | | | |
+
+![E2 FCD matrices per model and session](figures/e2-fcd.png)
+
+Comparison: the linear floor is implemented in the target repository from r15 Section 3; Nozari et al. (2024) motivate it, https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11357987/ [verified: 2026-11-13].
+
+### Experiment [exp:E3] — Reliability of the estimates
+
+Claim: H3. Hypothesis: repeated fits with different optimizer seeds, initial values and sessions give the same G and eta_i within their spread, and the map eta_0 + a m_i is compared with the free eta_i.
+
+Variables. Independent: session (1, 2), optimizer seed, initial value, parametrisation (free, map). Dependent: G and each eta_i (or eta_0 and a). Controlled: model configuration selected by E2, sigma_xi, budget.
+
+Protocol: fit each session with 5 optimizer seeds and 5 initial values drawn from the prior. Two separate reliabilities are computed and never pooled: across sessions (ICC(2,1), absolute agreement, best fit per session) and across seeds within a session.
+
+**Success criterion:** G and the median over regions of the eta_i ICC(2,1) across sessions are at least 0.6 with the lower 95% bound above 0.4; the parametrisation with the higher median ICC is the one reported as reliable.
+
+Priority: core. Estimated cost: shares the fits of E2 plus the session 2 fits; its wall time is their number of forward simulations divided by R, stated after the timing probe.
+
+Performance measures. Primary: ICC(2,1) absolute agreement across sessions, because H3 asks whether one session determines the parameters; ICC(2,k) with k = 2 would answer the reliability of the mean of two sessions and is reported only as secondary, as cuBNM reports it (Saberi et al. 2025). Secondary: coefficient of variation across seeds.
+
+Hypothesis matrix. Read on ICC(2,1) with its interval. Supported: the criterion holds for G and for the eta_i in the chosen parametrisation. Partially supported: it holds for G and for the map but not for the free eta_i. Not supported: the ICC of G is below 0.6. Inconclusive: the interval spans 0.6 so widely that both readings remain possible.
+
+Novelty claim: r15 Section 7 states that no reviewed source reports test-retest reliability of MPR parameters; the justifying comparison is the across-session ICC of the free eta_i against the map.
+
+Qualitative analysis: a scatter of session 1 against session 2 estimates per region with the identity line. Discussion type: sensitivity, comparative.
+
+Expected report.
+
+| Parameter | ICC(2,1) | 95% CI | ICC(2,k) | Seed CV session 1 | Seed CV session 2 |
+| --- | --- | --- | --- | --- | --- |
+| G | | | | | |
+| eta free, median over regions | | | | | |
+| eta_0 (map) | | | | | |
+| a (map) | | | | | |
+
+![E3 session 1 against session 2 estimates](figures/e3-retest.png)
+
+Comparison: cuBNM (Saberi et al. 2025) is the reference for the ICC reporting; it is not rerun, because it fits a reduced Wong-Wang model, not MPR.
+
+### Experiment [exp:E4] — Noise-aware PINN against sweep and CMA-ES
+
+Claim: H4. Hypothesis: on synthetic data the PINN recovers the fraction of time each region spends in each state; on real data its estimates give an FC no worse than the sweep and CMA-ES under one declared simulation budget.
+
+Variables. Independent: estimator (PINN, parameter sweep, CMA-ES). Dependent: synthetic state-occupancy error per region, against the occupancy phi_i of the switching definition of Shared settings; real rho_FC against the ceilings; wall time. Controlled: budget of forward simulations, model configuration, data.
+
+Protocol: synthetic half on the E1 sets of the selected configuration with known state sequences; real half on session 1 of the subject, scored against the seed and session ceilings. The PINN is reported per lambda of the r15 grid, and its forcing prior is that of r15 Eq. (25), sigma_u^2 = 2 sigma_xi^2 / (T TR), at the same sigma_xi as the simulations.
+
+**Success criterion:** on synthetic data the Spearman correlation between true and recovered occupancy fractions across regions is at least 0.7 in at least 0.8 of the sets; on real data the lower bound of the bootstrap interval of rho_FC(PINN) minus rho_FC(best of sweep and CMA-ES) is above minus 0.05 (non-inferiority margin). H4 can fail without affecting H1 to H3.
+
+Priority: core, independent of H1 to H3. Estimated cost: the PINN fits, the sweep and the CMA-ES fits at the equal simulation budget; its wall time is their number of forward simulations divided by R plus the measured PINN training time, stated after the timing probe.
+
+Performance measures. Primary: occupancy correlation on synthetic data, because reconstructing hidden states is the PINN's specific role in r15. Secondary: rho_FC on real data (the shared fit metric), wall time per fit (cost at equal simulation budget).
+
+Hypothesis matrix. Read on the occupancy correlation and on the rho_FC difference, judged by Friedman with Holm post-hoc and the bootstrap interval. Supported: both halves meet the criterion. Partially supported: the synthetic half meets it and the real half does not, or the reverse. Not supported: the synthetic half fails. Inconclusive: the interval spans the margin.
+
+Novelty claim: r15 states that no PINN has been applied to the whole-brain MPR model with real BOLD; the justifying comparison is the PINN against sweep and CMA-ES at equal budget on real rho_FC, with occupancy recovery as the capability neither baseline offers.
+
+Qualitative analysis: reconstructed against true state rasters for the regions with the highest and lowest occupancy error, and the reconstructed raster on real data. Discussion type: comparative, cost, interpretability.
+
+Expected report.
+
+| Estimator | Occupancy correlation | rho_FC real | Gap to seed ceiling | Wall time per fit |
+| --- | --- | --- | --- | --- |
+| PINN | | | | |
+| Parameter sweep | | | | |
+| CMA-ES | | | | |
+
+| Comparison | Test | Statistic | Raw p | Adjusted p | Correction | Effect size | CI | n | alpha |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Three estimators | | | | | | | | | |
+| PINN against best baseline | | | | | | | | | |
+
+![E4 reconstructed state rasters](figures/e4-states.png)
+
+![E4 PINN convergence across seeds](figures/e4-convergence.png)
+
+### Experiment [exp:E5] — Sensitivity to the initial transient
+
+Claim: robustness of rho_FC to the transient of r15 Section 3. Hypothesis: discarding the first 15 s of the simulated and measured series leaves rho_FC unchanged within the seed ceiling.
+
+**Success criterion:** the bootstrap interval of the change in rho_FC lies within plus and minus 0.05.
+
+Priority: optional. Estimated cost: under 20 minutes locally, reusing E2 simulations (no new simulation).
+
+Performance measures: rho_FC with and without the discarded window. Hypothesis matrix: supported when the interval lies within the margin; not supported when it lies outside; inconclusive when it straddles a bound. Novelty claim: none. Qualitative analysis: none applies, because the claim is a single scalar change. Discussion type: sensitivity.
+
+| Model | rho_FC full | rho_FC without first 15 s | Change | Bootstrap CI |
+| --- | --- | --- | --- | --- |
+| Selected configuration | | | | |
+
+### Baselines
+
+| Baseline | Repository | Venue and year | Why it is relevant |
+| --- | --- | --- | --- |
+| CMA-ES (pycma) | https://github.com/CMA-ES/pycma [verified: 2026-11-13] | Zenodo 2019 | The optimizer used for whole-brain fits by Kong et al. 2021, Zhang et al. 2024 and Saberi et al. 2025 |
+| vbi simulation-based inference | https://github.com/ins-amu/vbi [verified: 2026-11-13] | bioRxiv 2025 | SBI for the MPR model (Ziaeemehr et al. 2025); the posterior reference of E1 |
+
+The parameter sweep and the linear floor are implemented in the target repository; they have no external repository and are therefore described in prose, not listed above. The two-state Gaussian hidden Markov model of the switching validation is a check of a definition, not a compared estimator, and is not listed as a baseline.
+
+### Web evidence
+
+- cuBNM, metrics (FC correlation, FCD KS distance), 2 optimizer seeds, ICC(2,k): https://www.biorxiv.org/content/10.1101/2025.11.13.688224v1.full [verified: 2026-11-13], code https://github.com/amnsbr/cubnm [verified: 2026-11-13].
+- Posterior z-score and shrinkage for whole-brain SBI: https://elifesciences.org/articles/106194/figures [verified: 2026-11-13]; SBI-VBMs code of Hashemi et al. 2024: https://github.com/ins-amu/SBI-VBMs [verified: 2026-11-13].
+- Linear models of resting-state dynamics (Nozari et al. 2024): https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11357987/ [verified: 2026-11-13].
+- Wischnewski et al. 2025, reliability in high-dimensional fits: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12068738/ [verified: 2026-11-13].
+- Rabuffo et al. 2021, monostable and bistable MPR regimes, region classes by the separatrix and rare events at 3 standard deviations: https://pmc.ncbi.nlm.nih.gov/articles/PMC8555887 [verified: 2026-11-13], journal page https://www.eneuro.org/content/8/5/ENEURO.0283-21.2021 [verified: 2026-11-16]; no code release found, so not a baseline.
+- McFarland et al. 2011, hidden Markov model inference of up and down states, recommended over threshold crossing: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3125293/ [verified: 2026-11-16].
+- Destexhe et al. 2025, review of state-dependent responsiveness; a two-state Gaussian hidden Markov model labels up states in monkey recordings, and MPR nodes are parameterised bistable without input: https://arxiv.org/abs/2510.07956v1 [verified: 2026-11-16]. No per-region detection procedure for MPR simulations was found in it or elsewhere in the searches of 2026-11-16.
+- Sotero et al. 2024, PINN for brain dynamics: https://www.biorxiv.org/content/10.1101/2024.02.27.582428.full.pdf [verified: 2026-11-13]; no code release found and not an MPR model, so not a baseline.
+- Demšar 2006, Friedman and post-hoc tests: https://www.jmlr.org/papers/v7/demsar06a.html [verified: 2026-11-13].
+- Koo and Li 2016, choosing an ICC form: https://pmc.ncbi.nlm.nih.gov/articles/4913118 [verified: 2026-11-13].
+- The Virtual Brain, additive noise in tvb/simulator/noise.py, the source of sigma_xi = sqrt(2 nsig): https://github.com/the-virtual-brain/tvb-root [pending-verification].
+
+### Threats to validity
+
+- One subject: every real-data conclusion is about this subject; seeds measure simulator and optimizer stochasticity, not a population.
+- Session 2 is both the held-out data of E2 and one side of the session ceiling; this is declared, and the seed ceiling is always reported beside it.
+- The noise convention of Hashemi et al. is unverified (whether 0.03 was passed as nsig or as a variance); the sigma_xi grid covers the levels of the literature under the TVB correspondence and the observed switching threshold instead of choosing one reading.
+- The regression on the global signal is asymmetric: the released series were regressed on the voxel-level whole-brain signal, the simulated ones on the regional mean y_gs; applied to the released series the regional regression changes their FC to a correlation of 0.851 with the dataset FC (computed 2026-11-15), so the two pipelines are not equivalent. The no-regression variant measures how much this shapes the verdicts.
+- The cut-off of the released high-pass filter is not stated (Jung et al. 2023); the released spectrum of subject 0001 shows no suppression down to about 0.0015 Hz, so no high-pass is applied to the simulated BOLD and the 0.01 Hz variant measures the sensitivity.
+- The switching thresholds rest on a quasi-static approximation introduced here; the dip test and the agreement with the hidden Markov model are its declared checks.
+- Single precision on the GPU was checked against double precision only on runs without switching; with switching, single-precision paths separate from double-precision ones, and only statistical agreement is checked, by the step admissibility check, which ran in single precision with switching present.
+- The provisional switching threshold in (0.3, 0.5] rests on two seeds of a 600 s diagnostic sweep; E1 bounds it.
+- T = 300 may be too short to resolve switching (Nozari et al. 2024); E1 decides it, and a successor version changes the dataset if it is.
+- Coupling form differs from Hashemi et al. (additive current against diffusive), declared in r15 and not resolved here.
+
+### Left out, and why
+
+- A cohort analysis and age effects: future work in r15, not this single-subject version.
+- A dataset with longer acquisitions (for example HCP) now: deferred until E1 shows whether T = 300 is enough.
+- Simultaneous EEG validation of reconstructed states: no such data in 1000BRAINS.
+- TVB-Optim gradients and cuBNM as estimators: their documented models are reduced Wong-Wang, not MPR.
+- A hyperparameter search: replaced by an equal simulation budget and declared settings, see Shared settings.
+- Conduction delays: excluded by the model of r15.
+- A binary switching label with a fixed fraction of regions as the primary reading: no published convention was found, so the count S is primary.
+- Re-preprocessing the released BOLD: only the regional series are released, and the operator's decision of 2026-11-13 keeps them as released.
+
+## Reference Sources
+
+### guidance/data-paper/caspers2014-1000brains-design/caspers2014-1000brains-design.md
+
+<!-- page 1 -->
+
+![](_page_0_Figure_0.png)
+
+## Changes
+
+**What:** Bound to proposal r16: integration step 0.025 ms (0.05 ms rejected by divergence, 0.025 ms admitted by the step-halving check on a Colab T4); measured T4 rates added; the v02 fallback applied, so the proof of concept trains two posteriors at T = 300 with a training budget written for any volume count; single-precision threat updated.
+
+**Why:** The step admissibility check and the timing probe ran on 2026-11-16 under operator authorization; the protocol must state the admitted step and the cost it implies. Operator deliberation of 2026-11-16.
+

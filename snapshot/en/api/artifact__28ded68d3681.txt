@@ -1,0 +1,7 @@
+# Mechanical reading
+
+| Arm | Significant | Positive gain | Balanced accuracy within 0.05 at every level | Passes |
+| --- | --- | --- | --- | --- |
+| hybrid_4000 | True | True | False | False |
+| learned_4000 | True | True | True | True |
+| information_route_kept |  |  |  | True |

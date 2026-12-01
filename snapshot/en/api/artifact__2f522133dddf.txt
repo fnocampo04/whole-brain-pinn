@@ -1,0 +1,16 @@
+## Part (b) split by switching
+
+| Cell (regime, sigma_xi, switching group) | Sets | Accuracy, 27 features | Accuracy, learned summary | Accuracy, ceiling | Share shrinkage of g, 27 features | Share shrinkage of g, learned summary |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bistable, low noise, S = 0 | 19 | 0.579 | 0.684 | 0.737 | 0.947 | 0.789 |
+| Bistable, low noise, S > 0 | 0 |  |  |  |  |  |
+| Bistable, middle noise, S = 0 | 10 | 0.100 | 0.700 | 0.700 | 1.000 | 1.000 |
+| Bistable, middle noise, S > 0 | 6 | 1.000 | 1.000 | 1.000 | 1.000 | 0.833 |
+| Bistable, high noise, S = 0 | 4 | 0.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Bistable, high noise, S > 0 | 14 | 1.000 | 1.000 | 1.000 | 0.857 | 0.643 |
+| Monostable, low noise, S = 0 | 18 | 1.000 | 1.000 | 1.000 | 1.000 | 0.056 |
+| Monostable, low noise, S > 0 | 0 |  |  |  |  |  |
+| Monostable, middle noise, S = 0 | 19 | 1.000 | 1.000 | 1.000 | 1.000 | 0.053 |
+| Monostable, middle noise, S > 0 | 0 |  |  |  |  |  |
+| Monostable, high noise, S = 0 | 16 | 1.000 | 0.438 | 0.438 | 1.000 | 0.000 |
+| Monostable, high noise, S > 0 | 0 |  |  |  |  |  |

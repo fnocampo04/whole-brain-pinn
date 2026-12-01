@@ -1,0 +1,6 @@
+# Secondary: all new sets (Holm over 2)
+
+| Comparison | b | c | Raw p | Holm-adjusted p | Discordant odds ratio | 95% CI | Accuracy, alternative | 95% CI | Accuracy, 27 features | 95% CI | n |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ceiling_vs_features27 | 24 | 17 | 0.3489 | 0.4220 | 1.400 | [0.727, 2.800] | 0.829 | [0.772, 0.878] | 0.796 | [0.735, 0.848] | 211 |
+| learned_vs_features27 | 25 | 16 | 0.2110 | 0.4220 | 1.545 | [0.802, 3.132] | 0.839 | [0.782, 0.886] | 0.796 | [0.735, 0.848] | 211 |

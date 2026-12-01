@@ -1,0 +1,6 @@
+# Primary confirmatory family: new bistable sets with S = 0 (Holm over 2)
+
+| Comparison | b | c | Raw p | Holm-adjusted p | Discordant odds ratio | 95% CI | Accuracy, alternative | 95% CI | Accuracy, 27 features | 95% CI | n |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ceiling_vs_features27 | 23 | 0 | <1e-4 | <1e-4 | 47.000 | [5.748, 1000000000000.000] | 0.736 | [0.619, 0.833] | 0.417 | [0.302, 0.539] | 72 |
+| learned_vs_features27 | 24 | 0 | <1e-4 | <1e-4 | 49.000 | [6.019, 1000000000000.000] | 0.750 | [0.634, 0.845] | 0.417 | [0.302, 0.539] | 72 |

@@ -1,0 +1,272 @@
+<!-- proposal-workspace:artifact:v1 -->
+# Whole-brain MPR regime and parameter inference experiments
+
+## This protocol tests hypotheses H1 to H4 of proposal revision r14 on synthetic data and on one subject of 1000BRAINS with two sessions
+
+Whole-brain MPR regime and parameter inference experiments. This protocol tests hypotheses H1 to H4 of proposal revision r14 on synthetic data and on one subject of 1000BRAINS with two sessions.
+
+This document plans work that has not run. Every success criterion below is declared before the run it judges, every report table is a set of empty slots, and every external URL carries its verification tag. The proposal is proposals/research-concept-parameter-estimation-of-a-whole-brain-model-with-a-hybrid-ph-r14.md; its Sections 2 (hypotheses), 3.1 (data), 4 (method) and 6 (success criteria) are the source of every claim tested here.
+
+### Version notes
+
+First version (v01). Operator decisions of 2026-11-13: the dataset stays 1000BRAINS v1.1 with one subject that has a second resting-state session; the experiment map is E1 to E5; the validation scheme below; vbi (simulation-based inference) is the posterior reference estimator of E1, because the tolerance of H1 is stated as posterior z-score and shrinkage, which CMA-ES and the parameter sweep do not produce.
+
+### Data
+
+**Dataset:** 1000BRAINS v1.1 parcellation-based connectomes and regional BOLD (Jung et al. 2023), Desikan-Killiany parcellation with N = 70 regions, one subject chosen among the 88 with two resting-state sessions; session 1 is used for fitting and session 2 is held out.
+
+Acquisition (Caspers et al. 2014): 3 T Siemens Tim-TRIO, EPI, TR = 2.2 s, TE = 30 ms, T = 300 volumes per session. The record of the release is https://doi.org/10.25493/8XY5-BH7 [pending-verification]. Jung et al. (2023) state that 88 of the 261 subjects have one additional resting-state fMRI session (guidance/data-paper/jung2023-1000brains-connectomes-descriptor). The subject is chosen before any fit, by the lowest subject identifier among the 88 whose two sessions both have T = 300 usable volumes, so the choice cannot depend on a fit result. Preprocessing is the release's own (linear detrending, nuisance regression including the global signal); the simulated BOLD receives the same detrending and global signal regression before any statistic is computed.
+
+Synthetic data for E1 and E4 are generated with the MPR model, Balloon-Windkessel hemodynamics and BOLD of r14 (Eqs. 1 to 10), on the subject's structural connectome, sampled at TR = 2.2 s, and preprocessed as the real data.
+
+### Validation scheme
+
+**Validation scheme:** Friedman test with Holm post-hoc for three-arm comparisons, exact binomial confidence intervals and McNemar test for regime classification, paired Wilcoxon signed-rank test over synthetic sets for the two volume counts, ICC(2,1) absolute agreement for reliability; 10 simulation seeds and 5 optimizer seeds per fit, 20 synthetic repetitions per cell of the E1 design.
+
+All tests are judged at alpha = 0.05. Holm-Bonferroni corrects each confirmatory family (one family per hypothesis); adjusted p-values are reported beside the raw ones. Every rank test reports Cliff's delta or Kendall's W, every ICC its 95% confidence interval, and every difference a paired bootstrap 95% confidence interval with 10000 resamples.
+
+The unit of replication differs per experiment and is stated in each. In E2 and E4 on real data the units are simulation and optimizer seeds of one subject: they measure the stochasticity of the simulator and of the optimizer, not a population, and every conclusion on real data is a conclusion about this subject (see Threats to validity). With n = 5 paired units an exact two-sided Wilcoxon test cannot reach p below 0.05 (smallest attainable p = 0.0625), so no comparison here rests on a Wilcoxon test over 5 units; the E1 Wilcoxon runs over 20 synthetic sets.
+
+Every experiment that trains or optimises anything declares two outputs: convergence curves (loss or objective per iteration, mean and standard deviation across seeds) and a significance table with the columns comparison, test, statistic, raw p, adjusted p, correction, effect size, confidence interval, n and alpha.
+
+### Claims and the experiments that test them
+
+- H1, identifiability on synthetic data, the required gate of r14 Section 2 [tests:E1].
+- H2, the regime on real single-subject BOLD, bistable against monostable against a linear floor [tests:E2].
+- H3, reliability of G and eta_i across seeds, initial values and sessions, free eta_i against the map eta_0 + a m_i [tests:E3].
+- H4, the noise-aware PINN reconstructs regional state occupancy on synthetic data and gives an FC no worse than sweep and CMA-ES on real data under one simulation budget [tests:E4].
+- Robustness of rho_FC to the initial transient of r14 Section 3 [tests:E5].
+
+Results on real data (E2, E3 and the real-data half of E4) are interpreted only after E1 meets its success criterion, as r14 requires.
+
+### Shared settings
+
+| Parameter | Value | Source |
+| --- | --- | --- |
+| Noise grid sigma_xi (standard deviation) | 0.03, 0.10, 0.17 | r14 Section 3; covers 0.03 read as a standard deviation and sqrt(0.03) read as a variance |
+| Volume counts T of synthetic series | 300, 1200 | 300 is the instance; 1200 is the length of one HCP resting-state run, a longer acquisition H1 may require |
+| Simulation seeds per parameter set | 10 | this protocol |
+| Optimizer seeds per fit (CMA-ES, sweep jitter, PINN init) | 5 | this protocol; cuBNM uses 2 (Saberi et al. 2025) |
+| Synthetic sets per E1 cell | 20 | this protocol |
+| Integration step | 1 ms, tau_m = 1 | r14 Section 3 (Rabuffo et al. 2021 convention) |
+| Bootstrap resamples | 10000 | this protocol |
+| alpha | 0.05 | this protocol |
+| H1 posterior thresholds | abs z at most 2, shrinkage at least 0.5 | r14 Section 6 (authors' proposal) |
+
+No hyperparameter search is planned. CMA-ES runs pycma with its default population size and a declared initial step size of one quarter of each parameter's range; the sweep is a fixed grid; the PINN settings are those of r14 Section 4, and its loss weight lambda is a declared grid of r14, reported per value, not tuned. Every estimator receives the same budget of forward simulations per fit, fixed by the timing probe before the pilot. A tuned PINN against default baselines would compare tuning budgets, not methods; a declared equal budget avoids that.
+
+### Experiment [exp:E1] — Identifiability on synthetic data (proof of concept, gate)
+
+Claim: H1. Hypothesis: on synthetic BOLD of both configurations, preprocessed as the real data, FC, FCD with its variance and the scale-free regional statistics (skewness, kurtosis, autocorrelation of each normalised series) identify the regime and recover G and either the free eta_i or the map eta_0 + a m_i, across the sigma_xi grid.
+
+Variables. Independent: regime (bistable, monostable), sigma_xi (three levels), T (300, 1200), estimation target (free eta_i, map). Dependent: regime label, posterior z-score and shrinkage per parameter (vbi), spread of point estimates across optimizer seeds (CMA-ES). Controlled: connectome, hemodynamic constants, preprocessing, simulation budget.
+
+Data and splits: for each cell, 20 synthetic sets drawn from the prior of r14 Section 4; the T = 300 series of a set is the first 300 volumes of its T = 1200 series with the same seed, so the two lengths are paired by construction. The posterior estimator is trained on simulations disjoint from the 20 evaluation sets.
+
+Protocol: train one vbi posterior per regime, T and target; classify the regime of each set by the model evidence of the two configurations; compute z-score and shrinkage per parameter; run CMA-ES with 5 optimizer seeds on 5 of the 20 sets per cell to measure the spread of point estimates.
+
+**Success criterion:** the regime is classified correctly in at least 0.8 of the sets of the cell with T = 300, with the lower bound of the exact binomial 95% interval above 0.5, at every sigma_xi; G meets abs z at most 2 and shrinkage at least 0.5 in at least 0.8 of the sets; the estimation target for E2 to E4 is the free eta_i if they meet the same thresholds, and the map otherwise; if T = 300 fails and T = 1200 passes, the dataset is changed in a successor version before E2 runs.
+
+Priority: core (proof of concept). Estimated cost: at most 5 hours on one cloud GPU (Kaggle or Colab), to be confirmed by the timing probe; placed in the cloud because the local estimate exceeds 20 minutes.
+
+Performance measures. Primary: regime classification accuracy, because H1 is a gate on the regime. Secondary: posterior z-score and shrinkage per parameter (calibration and information gain of the posterior), and the spread across optimizer seeds (the only reliability reading a point estimator gives).
+
+Hypothesis matrix. H1 is read on accuracy and on the share of sets meeting the posterior thresholds, judged by the exact binomial interval and, for T, by the paired Wilcoxon test over the 20 sets. Supported: the criterion holds at T = 300 for every sigma_xi. Partially supported: it holds for G but not for the free eta_i (the map becomes the target), or for some sigma_xi only. Not supported: accuracy or the G thresholds fail at both T. Inconclusive: the posterior does not converge or the interval spans 0.8.
+
+Novelty claim: none on its own; E1 is the gate that makes the regime comparison of E2 interpretable.
+
+Qualitative analysis: posterior pair plots of G against a representative eta_i per regime, and a figure of accuracy against sigma_xi per T. Discussion type: sensitivity, generalization.
+
+Expected report.
+
+| Cell (regime, sigma_xi, T, target) | Accuracy | Binomial 95% CI | Share abs z at most 2 | Share shrinkage at least 0.5 | CMA-ES spread of G |
+| --- | --- | --- | --- | --- | --- |
+| Bistable, low noise, short | | | | | |
+| Monostable, low noise, short | | | | | |
+| Bistable, low noise, long | | | | | |
+| Monostable, low noise, long | | | | | |
+
+| Comparison | Test | Statistic | Raw p | Adjusted p | Correction | Effect size | CI | n | alpha |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Free eta against map | | | | | | | | | |
+| Short against long T | | | | | | | | | |
+
+![E1 accuracy against noise per volume count](figures/e1-accuracy-noise.png)
+
+![E1 convergence curves of CMA-ES across seeds](figures/e1-convergence.png)
+
+Comparison: vbi (posterior reference) and pycma CMA-ES, see Baselines.
+
+### Experiment [exp:E2] — Regime on real single-subject BOLD
+
+Claim: H2. Hypothesis: fitted on session 1, the bistable and the monostable configurations differ on the held-out dynamic statistics of session 2 by more than the seed spread and the session-to-session difference, read against a linear floor, along the sigma_xi grid.
+
+Variables. Independent: model (bistable MPR, monostable MPR, linear floor of r14 Section 3). Dependent: FCD Kolmogorov-Smirnov distance, FCD variance difference, mean absolute difference of the regional skewness, kurtosis and lag-one autocorrelation, all on session 2; rho_FC on session 1 as the fit metric. Controlled: connectome, sigma_xi level, hemodynamics, preprocessing, simulation budget.
+
+Protocol: fit each model on session 1 with the target E1 selected (5 optimizer seeds); simulate each best fit with 10 simulation seeds; compute the held-out statistics against session 2. The seed ceiling is the spread of the statistics across the 10 seeds of the same fit; the session ceiling is the same statistic between session 1 and session 2 of the subject.
+
+**Success criterion:** H2 is decided when the Friedman test over the 10 simulation seeds rejects at alpha = 0.05 and the Holm-adjusted post-hoc between bistable and monostable rejects, with the bootstrap interval of their difference excluding zero and its magnitude larger than both the seed ceiling and the session ceiling; either direction is reported as a result.
+
+Priority: core; runs only after E1 passes. Estimated cost: about 6 GPU hours in the cloud, to be confirmed by the timing probe.
+
+Performance measures. Primary: FCD Kolmogorov-Smirnov distance on session 2, because switching between states is a dynamic property the static FC does not discriminate (r14, DC1). Secondary: rho_FC (comparability with the literature) and the regional higher moments (where switching leaves a non-Gaussian signature).
+
+Hypothesis matrix. Read on the FCD distance, judged by Friedman with Holm post-hoc. Supported: the bistable configuration is closer to session 2 than the monostable one beyond both ceilings. Partially supported: the difference holds on some sigma_xi levels only, or on the primary measure but not on the higher moments. Not supported: the test runs and the monostable configuration is as close or closer (a reported result, not a failure of the study). Inconclusive: the difference lies within the ceilings, or a fit does not converge.
+
+Novelty claim: r14 states that no study has compared a bistable and a monostable configuration of the same neural mass model on real resting-state fMRI. The comparison that would justify it is bistable against monostable on held-out session 2, on the FCD distance, under Friedman with Holm post-hoc, with the linear floor as the lower reference.
+
+Qualitative analysis: simulated and measured FCD matrices side by side for the two configurations and the linear floor. Discussion type: comparative, sensitivity.
+
+Expected report.
+
+| Model | FCD KS distance | FCD variance difference | Higher-moment difference | rho_FC session 1 | Seed ceiling | Session ceiling |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bistable MPR | | | | | | |
+| Monostable MPR | | | | | | |
+| Linear floor | | | | | | |
+
+| Comparison | Test | Statistic | Raw p | Adjusted p | Correction | Effect size | CI | n | alpha |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Three models | | | | | | | | | |
+| Bistable against monostable | | | | | | | | | |
+
+![E2 FCD matrices per model and session](figures/e2-fcd.png)
+
+Comparison: the linear floor is implemented in the target repository from r14 Section 3; Nozari et al. (2024) motivate it, https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11357987/ [verified: 2026-11-13].
+
+### Experiment [exp:E3] — Reliability of the estimates
+
+Claim: H3. Hypothesis: repeated fits with different optimizer seeds, initial values and sessions give the same G and eta_i within their spread, and the map eta_0 + a m_i is compared with the free eta_i.
+
+Variables. Independent: session (1, 2), optimizer seed, initial value, parametrisation (free, map). Dependent: G and each eta_i (or eta_0 and a). Controlled: model configuration selected by E2, sigma_xi, budget.
+
+Protocol: fit each session with 5 optimizer seeds and 5 initial values drawn from the prior. Two separate reliabilities are computed and never pooled: across sessions (ICC(2,1), absolute agreement, best fit per session) and across seeds within a session.
+
+**Success criterion:** G and the median over regions of the eta_i ICC(2,1) across sessions are at least 0.6 with the lower 95% bound above 0.4; the parametrisation with the higher median ICC is the one reported as reliable.
+
+Priority: core. Estimated cost: shares the fits of E2 plus the session 2 fits, about 4 GPU hours in the cloud.
+
+Performance measures. Primary: ICC(2,1) absolute agreement across sessions, because H3 asks whether one session determines the parameters; ICC(2,k) with k = 2 would answer the reliability of the mean of two sessions and is reported only as secondary, as cuBNM reports it (Saberi et al. 2025). Secondary: coefficient of variation across seeds.
+
+Hypothesis matrix. Read on ICC(2,1) with its interval. Supported: the criterion holds for G and for the eta_i in the chosen parametrisation. Partially supported: it holds for G and for the map but not for the free eta_i. Not supported: the ICC of G is below 0.6. Inconclusive: the interval spans 0.6 so widely that both readings remain possible.
+
+Novelty claim: r14 Section 7 states that no reviewed source reports test-retest reliability of MPR parameters; the justifying comparison is the across-session ICC of the free eta_i against the map.
+
+Qualitative analysis: a scatter of session 1 against session 2 estimates per region with the identity line. Discussion type: sensitivity, comparative.
+
+Expected report.
+
+| Parameter | ICC(2,1) | 95% CI | ICC(2,k) | Seed CV session 1 | Seed CV session 2 |
+| --- | --- | --- | --- | --- | --- |
+| G | | | | | |
+| eta free, median over regions | | | | | |
+| eta_0 (map) | | | | | |
+| a (map) | | | | | |
+
+![E3 session 1 against session 2 estimates](figures/e3-retest.png)
+
+Comparison: cuBNM (Saberi et al. 2025) is the reference for the ICC reporting; it is not rerun, because it fits a reduced Wong-Wang model, not MPR.
+
+### Experiment [exp:E4] — Noise-aware PINN against sweep and CMA-ES
+
+Claim: H4. Hypothesis: on synthetic data the PINN recovers the fraction of time each region spends in each state; on real data its estimates give an FC no worse than the sweep and CMA-ES under one declared simulation budget.
+
+Variables. Independent: estimator (PINN, parameter sweep, CMA-ES). Dependent: synthetic state-occupancy error per region; real rho_FC against the ceilings; wall time. Controlled: budget of forward simulations, model configuration, data.
+
+Protocol: synthetic half on the E1 sets of the selected configuration with known state sequences; real half on session 1 of the subject, scored against the seed and session ceilings. The PINN is reported per lambda of the r14 grid.
+
+**Success criterion:** on synthetic data the Spearman correlation between true and recovered occupancy fractions across regions is at least 0.7 in at least 0.8 of the sets; on real data the lower bound of the bootstrap interval of rho_FC(PINN) minus rho_FC(best of sweep and CMA-ES) is above minus 0.05 (non-inferiority margin). H4 can fail without affecting H1 to H3.
+
+Priority: core, independent of H1 to H3. Estimated cost: about 6 GPU hours in the cloud, to be confirmed by the timing probe.
+
+Performance measures. Primary: occupancy correlation on synthetic data, because reconstructing hidden states is the PINN's specific role in r14. Secondary: rho_FC on real data (the shared fit metric), wall time per fit (cost at equal simulation budget).
+
+Hypothesis matrix. Read on the occupancy correlation and on the rho_FC difference, judged by Friedman with Holm post-hoc and the bootstrap interval. Supported: both halves meet the criterion. Partially supported: the synthetic half meets it and the real half does not, or the reverse. Not supported: the synthetic half fails. Inconclusive: the interval spans the margin.
+
+Novelty claim: r14 states that no PINN has been applied to the whole-brain MPR model with real BOLD; the justifying comparison is the PINN against sweep and CMA-ES at equal budget on real rho_FC, with occupancy recovery as the capability neither baseline offers.
+
+Qualitative analysis: reconstructed against true state rasters for the regions with the highest and lowest occupancy error, and the reconstructed raster on real data. Discussion type: comparative, cost, interpretability.
+
+Expected report.
+
+| Estimator | Occupancy correlation | rho_FC real | Gap to seed ceiling | Wall time per fit |
+| --- | --- | --- | --- | --- |
+| PINN | | | | |
+| Parameter sweep | | | | |
+| CMA-ES | | | | |
+
+| Comparison | Test | Statistic | Raw p | Adjusted p | Correction | Effect size | CI | n | alpha |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Three estimators | | | | | | | | | |
+| PINN against best baseline | | | | | | | | | |
+
+![E4 reconstructed state rasters](figures/e4-states.png)
+
+![E4 PINN convergence across seeds](figures/e4-convergence.png)
+
+### Experiment [exp:E5] — Sensitivity to the initial transient
+
+Claim: robustness of rho_FC to the transient of r14 Section 3. Hypothesis: discarding the first 15 s of the simulated and measured series leaves rho_FC unchanged within the seed ceiling.
+
+**Success criterion:** the bootstrap interval of the change in rho_FC lies within plus and minus 0.05.
+
+Priority: optional. Estimated cost: under 20 minutes locally, reusing E2 simulations.
+
+Performance measures: rho_FC with and without the discarded window. Hypothesis matrix: supported when the interval lies within the margin; not supported when it lies outside; inconclusive when it straddles a bound. Novelty claim: none. Qualitative analysis: none applies, because the claim is a single scalar change. Discussion type: sensitivity.
+
+| Model | rho_FC full | rho_FC without first 15 s | Change | Bootstrap CI |
+| --- | --- | --- | --- | --- |
+| Selected configuration | | | | |
+
+### Baselines
+
+| Baseline | Repository | Venue and year | Why it is relevant |
+| --- | --- | --- | --- |
+| CMA-ES (pycma) | https://github.com/CMA-ES/pycma [verified: 2026-11-13] | Zenodo 2019 | The optimizer used for whole-brain fits by Kong et al. 2021, Zhang et al. 2024 and Saberi et al. 2025 |
+| vbi simulation-based inference | https://github.com/ins-amu/vbi [verified: 2026-11-13] | bioRxiv 2025 | SBI for the MPR model (Ziaeemehr et al. 2025); the posterior reference of E1 |
+
+The parameter sweep and the linear floor are implemented in the target repository; they have no external repository and are therefore described in prose, not listed above.
+
+### Web evidence
+
+- cuBNM, metrics (FC correlation, FCD KS distance), 2 optimizer seeds, ICC(2,k): https://www.biorxiv.org/content/10.1101/2025.11.13.688224v1.full [verified: 2026-11-13], code https://github.com/amnsbr/cubnm [verified: 2026-11-13].
+- Posterior z-score and shrinkage for whole-brain SBI: https://elifesciences.org/articles/106194/figures [verified: 2026-11-13]; SBI-VBMs code of Hashemi et al. 2024: https://github.com/ins-amu/SBI-VBMs [verified: 2026-11-13].
+- Linear models of resting-state dynamics (Nozari et al. 2024): https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11357987/ [verified: 2026-11-13].
+- Wischnewski et al. 2025, reliability in high-dimensional fits: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12068738/ [verified: 2026-11-13].
+- Rabuffo et al. 2021, monostable and bistable MPR regimes: https://pmc.ncbi.nlm.nih.gov/articles/PMC8555887 [verified: 2026-11-13]; no code release found, so not a baseline.
+- Sotero et al. 2024, PINN for brain dynamics: https://www.biorxiv.org/content/10.1101/2024.02.27.582428.full.pdf [verified: 2026-11-13]; no code release found and not an MPR model, so not a baseline.
+- Demšar 2006, Friedman and post-hoc tests: https://www.jmlr.org/papers/v7/demsar06a.html [verified: 2026-11-13].
+- Koo and Li 2016, choosing an ICC form: https://pmc.ncbi.nlm.nih.gov/articles/4913118 [verified: 2026-11-13].
+- The Virtual Brain: https://github.com/the-virtual-brain/tvb-root [pending-verification].
+
+### Threats to validity
+
+- One subject: every real-data conclusion is about this subject; seeds measure simulator and optimizer stochasticity, not a population.
+- Session 2 is both the held-out data of E2 and one side of the session ceiling; this is declared, and the seed ceiling is always reported beside it.
+- The noise convention of Hashemi et al. is unverified (variance or standard deviation); the sigma_xi grid covers both readings instead of choosing one.
+- Global signal regression is applied to both simulated and measured series, and may itself shape the FCD.
+- T = 300 may be too short to resolve switching (Nozari et al. 2024); E1 decides it, and a successor version changes the dataset if it is.
+- Coupling form differs from Hashemi et al. (additive current against diffusive), declared in r14 and not resolved here.
+
+### Left out, and why
+
+- A cohort analysis and age effects: future work in r14, not this single-subject version.
+- A dataset with longer acquisitions (for example HCP) now: deferred until E1 shows whether T = 300 is enough.
+- Simultaneous EEG validation of reconstructed states: no such data in 1000BRAINS.
+- TVB-Optim gradients and cuBNM as estimators: their documented models are reduced Wong-Wang, not MPR.
+- A hyperparameter search: replaced by an equal simulation budget and declared settings, see Shared settings.
+- Conduction delays: excluded by the model of r14.
+
+## Reference Sources
+
+### guidance/data-paper/caspers2014-1000brains-design/caspers2014-1000brains-design.md
+
+<!-- page 1 -->
+
+![](_page_0_Figure_0.png)
+
+## Changes
+
+**What:** Initial revision.
+
+**Why:** First published version.

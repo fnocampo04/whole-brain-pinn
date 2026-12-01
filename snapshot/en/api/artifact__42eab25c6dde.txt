@@ -1,0 +1,21 @@
+## Part (a): selection of the 17 scalar statistics, declared reading (1781 bistable training simulations)
+
+| Candidate statistic | Partial Spearman rho | Raw p (Freedman-Lane) | Adjusted p (Holm) | Share of sets with S = 0 | Selected |
+| --- | --- | --- | --- | --- | --- |
+| Mean FC | 0.529 | <1e-4 | 0.0017 | 0.770 | yes |
+| FC-SC Spearman | 0.384 | <1e-4 | 0.0017 | 0.770 | no |
+| FCD variance | -0.429 | <1e-4 | 0.0017 | 0.770 | no |
+| FCD 5th percentile | 0.351 | <1e-4 | 0.0017 | 0.770 | no |
+| FCD 25th percentile | 0.368 | <1e-4 | 0.0017 | 0.770 | no |
+| FCD median | 0.383 | <1e-4 | 0.0017 | 0.770 | no |
+| FCD 75th percentile | 0.408 | <1e-4 | 0.0017 | 0.770 | no |
+| FCD 95th percentile | -0.242 | <1e-4 | 0.0017 | 0.770 | no |
+| Kuramoto R mean (synchrony) | 0.564 | <1e-4 | 0.0017 | 0.770 | yes |
+| Kuramoto R sd (metastability) | 0.511 | <1e-4 | 0.0017 | 0.770 | yes |
+| RSS excess kurtosis | 0.282 | <1e-4 | 0.0017 | 0.770 | no |
+| RSS top-2% to median ratio | 0.436 | <1e-4 | 0.0017 | 0.770 | no |
+| Median skewness | -0.196 | <1e-4 | 0.0017 | 0.770 | no |
+| Median excess kurtosis | 0.332 | <1e-4 | 0.0017 | 0.770 | no |
+| Median lag-one autocorrelation | 0.353 | <1e-4 | 0.0017 | 0.770 | no |
+| Median power fraction 0.01-0.08 Hz | -0.064 | 0.0060 | 0.0060 | 0.770 | no |
+| Median variance | 0.282 | <1e-4 | 0.0017 | 0.770 | no |

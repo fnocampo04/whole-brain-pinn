@@ -1,0 +1,6 @@
+# Share of all new sets meeting the shrinkage of g
+
+| Summary | Share |
+| --- | --- |
+| 27 handcrafted features | 0.962 |
+| Learned summary | 0.412 |

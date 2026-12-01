@@ -1,0 +1,1 @@
+{"bistable_pooled": {"n_S0": 33, "n_Spos": 20, "acc_S0": 0.36363636363636365, "acc_Spos": 1.0, "p": 1.2658192301722449e-06, "odds_ratio": 0.0, "p_adjusted_bh": 1.2658192301722449e-06}, "note": "exploratory; pooled over sigma_xi; Benjamini-Hochberg over the tests of this file"}

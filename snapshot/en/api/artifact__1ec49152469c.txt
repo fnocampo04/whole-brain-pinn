@@ -1,0 +1,7 @@
+## Verdict per part
+
+| Part | Verdict | Reasons |
+| --- | --- | --- |
+| (a) selection of scalar statistics | supported | - |
+| (b) identifiability on the 27 features | not_supported | accuracy or the g thresholds fail at T = 300 (T = 1200 was not run) |
+| Overall (derived) | not_supported | (b) accuracy or the g thresholds fail at T = 300 (T = 1200 was not run) |
